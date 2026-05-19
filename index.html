@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Fortune - Baca Takdirmu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- =========================================== -->
+    <!-- 1. LAYAR OPENING                            -->
+    <!-- =========================================== -->
+    <div id="opening" style="display: flex;">
+        <div class="header-top">
+            <button class="icon-btn" onclick="alertSettings()">⚙️</button>
+            <button class="icon-btn" onclick="openPinModal()">ⓘ</button>
+        </div>
+
+        <button id="btn-how-to-play" class="text-menu-btn" onclick="openHowToPlay()">How to Play</button>
+        <button id="btn-library"     class="text-menu-btn" onclick="openLibrary()">Card Library</button>
+        <button id="btn-play"        class="text-menu-btn" onclick="openInput()">Play</button>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- 2. LAYAR LIBRARY                            -->
+    <!-- =========================================== -->
+    <div id="libraryScreen" style="display: none;">
+
+        <div class="lib-header-top">
+            <button class="lib-back-btn" onclick="closeLibrary()">←</button>
+
+            <div class="lib-dropdown-group">
+                <select id="libCategorySelect" class="lib-select" onchange="changeCategory()">
+                    <option value="major">MAJOR ARCANA - 22</option>
+                    <option value="wands">SUIT OF WANDS - 14</option>
+                    <option value="cups">SUIT OF CUPS - 14</option>
+                    <option value="swords">SUIT OF SWORDS - 14</option>
+                    <option value="pentacles">SUIT OF PENTACLES - 14</option>
+                    <option value="all">VIEW ALL</option>
+                </select>
+
+                <select id="libCardSelect" class="lib-select" onchange="selectCardFromDropdown()">
+                    <option value="">Pilih Kartu...</option>
+                </select>
+            </div>
+
+            <div id="libMajorIcon" class="lib-sun-icon" style="display: none;">☀️</div>
+        </div>
+
+        <div id="libSingleView" class="lib-single-container">
+            <button class="lib-nav-btn" onclick="prevLibCard()">❮</button>
+
+            <div class="lib-card-showcase">
+                <div class="lib-card-number" id="libCardNumber">I</div>
+                <img id="libMainImage" src="placeholder_card.jpg" alt="Card" class="lib-main-img">
+                <div class="lib-card-label" id="libCardLabel">- Nama Kartu -</div>
+            </div>
+
+            <button class="lib-nav-btn" onclick="nextLibCard()">❯</button>
+        </div>
+
+        <div id="libInfoBox" class="lib-info-box">
+            <h2 id="libInfoTitle" style="font-family: 'Times New Roman', serif;">NAMA KARTU</h2>
+            <hr class="lib-white-line">
+            <h4 id="libInfoRole" style="color: #c026d3; margin-bottom: 8px;">Role Kartu</h4>
+            <p id="libInfoProphecy" style="font-size: 14px; line-height: 1.6;">
+                <strong>Ramalan:</strong> Teks ramalan akan muncul di sini.
+            </p>
+        </div>
+
+        <div id="libViewAllMode" class="lib-grid-container" style="display: none;"></div>
+
+    </div>
+
+    <!-- =========================================== -->
+    <!-- 3. LAYAR INPUT                              -->
+    <!-- =========================================== -->
+    <div id="inputScreen" style="display: none;">
+        <div class="inputContainer">
+
+            <!-- Nama -->
+            <input 
+                type="text" 
+                class="inputBox" 
+                placeholder="Masukkan nama" 
+                id="userName"
+                autocomplete="off"
+            >
+
+            <!-- Tanggal Lahir: DD / MM / YY -->
+            <div class="dateRow">
+                <input 
+                    type="number" 
+                    class="inputBox" 
+                    placeholder="DD" 
+                    id="day" 
+                    min="1" max="31"
+                >
+                <input 
+                    type="number" 
+                    class="inputBox" 
+                    placeholder="MM" 
+                    id="month" 
+                    min="1" max="12"
+                >
+                <input 
+                    type="number" 
+                    class="inputBox" 
+                    placeholder="YY" 
+                    id="year" 
+                    min="0" max="99"
+                >
+            </div>
+
+            <!-- Hari -->
+            <select class="inputBox" id="daySelect">
+                <option value="">-- Hari ini hari apa? --</option>
+                <option value="Senin">Senin</option>
+                <option value="Selasa">Selasa</option>
+                <option value="Rabu">Rabu</option>
+                <option value="Kamis">Kamis</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Sabtu">Sabtu</option>
+                <option value="Minggu">Minggu</option>
+            </select>
+
+            <!-- Tombol Aksi -->
+            <button class="readyButton" onclick="processInput()">Ready ✨</button>
+            <button class="backButton"  onclick="backToOpening()">← Kembali</button>
+
+        </div>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- 4. LAYAR LOADING                            -->
+    <!-- =========================================== -->
+    <div id="loadingScreen" style="display: none;">
+
+        <!-- Animasi 3 Kartu Berdetak -->
+        <div class="cardsContainer">
+            <div class="card" data-card="1"></div>
+            <div class="card" data-card="2"></div>
+            <div class="card" data-card="3"></div>
+        </div>
+
+        <!-- Teks Loading (akan diubah JS) -->
+        <div class="loadingText">Sedang memuat keajaiban...</div>
+
+    </div>
+
+    <!-- =========================================== -->
+    <!-- 5. LAYAR HASIL (CAROUSEL)                   -->
+    <!-- =========================================== -->
+    <div id="resultScreen" style="display: none;">
+
+        <div class="carousel-container">
+            <!-- Track kartu diisi oleh JS -->
+            <div class="slides" id="slidesTrack"></div>
+
+            <!-- Tombol Navigasi Carousel -->
+            <button class="nav-maroon-btn" style="left: 20px; right: auto;" onclick="prevSlide()">❮</button>
+            <button class="nav-maroon-btn"                                   onclick="nextSlide()">❯</button>
+        </div>
+
+        <!-- Tombol Kembali ke Halaman Utama -->
+        <button class="readyButton" onclick="backToOpening()" style="margin-top: 25px;">
+            🔮 Coba Lagi
+        </button>
+
+    </div>
+
+    <!-- =========================================== -->
+    <!-- 6. POP-UP OVERLAY (How to Play & PIN)       -->
+    <!-- =========================================== -->
+    <div id="popupOverlay" class="popup-overlay" onclick="closePopup()">
+        <div class="popup-box" onclick="event.stopPropagation()">
+            <div id="popupContent"></div>
+            <button 
+                onclick="closePopup()" 
+                style="margin-top:20px; background:transparent; border:1px solid white; color:white; padding:8px 20px; border-radius:10px; cursor:pointer;">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- SCRIPT (urutan penting: data dulu, lalu JS) -->
+    <!-- =========================================== -->
+    <script src="data_kombinasi.js"></script>
+    <script src="data_kartu.js"></script>
+    <script src="loading.js"></script>
+    <script src="script1.js"></script>
+
+</body>
+</html>
